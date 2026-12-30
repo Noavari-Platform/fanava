@@ -398,12 +398,11 @@ function focusView(){
  s.innerHTML=`<style>
 #slide.hyp{display:block;overflow:hidden;background:radial-gradient(circle,#12534d 0%,#062924 42%,#041614 85%);color:white}
 .hyp .field{position:absolute;inset:0;direction:ltr;pointer-events:none}
-.hyp .field>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
-.hyp #iris,.hyp #halo{transform-box:view-box;transform-origin:50% 50%}
+.hyp .field>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 </style><div class="field"><svg viewBox="-300 -300 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
 <defs><radialGradient id="aura"><stop stop-color="#fff5bb"/><stop offset=".18" stop-color="#ffce74" stop-opacity=".55"/><stop offset="1" stop-color="#ffc362" stop-opacity="0"/></radialGradient>
 <linearGradient id="silk"><stop stop-color="#60fdd7" stop-opacity=".05"/><stop offset=".43" stop-color="#7cffe1"/><stop offset=".8" stop-color="#d0ffed"/><stop offset="1" stop-color="#5aabff" stop-opacity=".12"/></linearGradient></defs>
-<g fill="none" stroke="#9effde" opacity=".22"><circle r="268" stroke-dasharray="1 9"/><circle r="278" stroke-width=".5"/><circle r="380" stroke-dasharray="2 16"/></g>
+<g fill="none" stroke="#9effde" opacity=".22"><circle r="268" stroke-dasharray="1 9"/><circle r="278" stroke-width=".5"/><circle r="292" stroke-dasharray="2 16"/></g>
 <g id="iris" fill="none" stroke="url(#silk)"></g><g id="halo" fill="none" stroke="#ffda91"></g>
 <circle r="42" fill="#052521" stroke="#90fddc" stroke-opacity=".48"/><circle r="38" stroke="#ebcc8455" fill="none"/><use href="#leaf" transform="translate(0 1) scale(.46)"/></svg></div>
 `
@@ -412,11 +411,20 @@ function focusView(){
  $('iris').insertAdjacentHTML('beforeend',`<path opacity="${.28+.5*Math.sin(a*Math.PI)}" stroke-width=".85" transform="rotate(${30*j+11*a})" d="M42 0 C70 ${90+a*60} ${-180+a*110} 245 -250 0 C-140 ${130-a*110} 0 90 42 0Z"/>`)
  }
  for(let j=0;j<24;j++)$('halo').insertAdjacentHTML('beforeend',`<g transform="rotate(${15*j})"><path d="M42 0 Q100 -60 125 -190" opacity=".45" stroke-width=".7"/><circle cx="125" cy="-190" r="1.7" fill="#ffda91"/></g>`)
- const anim=['iris','halo'].map((id,k)=>$(id).animate([{transform:'rotate(0deg)'},{transform:'rotate('+(k?-360:360)+'deg)'}],{duration:k?95000:64000,iterations:Infinity}))
- anim.forEach(a=>a.playbackRate=.5)
+ const field=s.querySelector('.field svg')
+ for(const [id,angle,seconds] of [['iris',360,128],['halo',-360,190]]){
+  const spin=document.createElementNS('http://www.w3.org/2000/svg','animateTransform')
+  spin.setAttribute('attributeName','transform')
+  spin.setAttribute('type','rotate')
+  spin.setAttribute('from','0 0 0')
+  spin.setAttribute('to',angle+' 0 0')
+  spin.setAttribute('dur',seconds+'s')
+  spin.setAttribute('repeatCount','indefinite')
+  $(id).append(spin)
+ }
  function sync(){
- const off=document.body.classList.contains('still')
- anim.forEach(a=>off?a.pause():a.play())
+  if(document.body.classList.contains('still'))field.pauseAnimations()
+  else field.unpauseAnimations()
  }
  if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.body.classList.contains('still'))$('motion').click()
  sync()
